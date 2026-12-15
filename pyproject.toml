@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "willab-ai"
+version = "0.1.0"
+description = "Learn to build small models: label examples, train in your browser, use the model from your own scripts."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+willab-ai = "willab_ai.cli:main"
+
+[tool.setuptools]
+packages = ["willab_ai"]
+
+[tool.setuptools.package-data]
+willab_ai = ["static/*"]
