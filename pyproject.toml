@@ -7,7 +7,7 @@ name = "willab-ai"
 version = "0.1.0"
 description = "Learn to build small models: label examples, train in your browser, use the model from your own scripts."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = []
 
 [project.scripts]
