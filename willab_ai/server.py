@@ -19,7 +19,7 @@ from .model import Model
 from .store import Store
 
 MAX_BODY = 10 * 1024 * 1024
-STATIC_FILES = {"index.html", "app.css", "app.js", "lab.js", "sample.js"}
+STATIC_FILES = {"index.html", "app.css", "app.js", "lab.js", "sample.js", "scenarios.js"}
 
 
 def _static(name: str) -> bytes:
