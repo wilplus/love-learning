@@ -152,14 +152,14 @@
 
   // Another algorithm, trained on the same examples and tested on the same hidden ones.
   const ALGOS = [
-    ['nb', 'Count the words', 'Naive Bayes', 'Counts how often each word shows up in Yes and in No. One look, no rounds.'],
+    ['rule', 'One simple rule', 'a hand-written rule', 'Learns nothing. Says Yes whenever the text has the word "TRAP". This is how people did it before machine learning.'],
     ['knn', 'Copy the closest', 'nearest neighbours', 'Learns nothing up front. For a new text it finds the 3 most similar examples and copies their answer.'],
     ['tree', 'Ask yes/no questions', 'decision tree', 'Asks questions like "does it contain this word?", one after another, until it can decide.']
   ];
   function other() {
-    const O = model(), key = O.key + S.algo;
+    const O = model(), key = O.key + S.algo + T().trap;
     if (O.alt && O.alt.key === key) return O.alt;
-    const m = L.fit(S.algo, O.yours, O.sp.train, { depth: 3 }), res = L.testOn(m, O.truth, O.sp.test);
+    const m = L.fit(S.algo, O.yours, O.sp.train, { depth: 3, word: T().trap }), res = L.testOn(m, O.truth, O.sp.test);
     O.alt = { key, res, right: res.filter((r) => r.ok).length };
     return O.alt;
   }
@@ -167,7 +167,7 @@
     K('Your computer learned by weighing words. There are other ways too. Each way is called an <b>algorithm</b>: a recipe for learning.',
       'Yours learned by weighing words (its real name: logistic regression). The recipe a model learns with is called an <b>algorithm</b>, and there are many.') +
     '</p><p class="ask">Pick one to try on the same examples:</p><div class="choices">' +
-    ALGOS.map(([id, name, real, how]) => '<button class="choice' + (S.algo === id ? ' picked' : '') + '" type="button" data-act="algo" data-v="' + id + '"><b>' + name + '</b>' + (kid() ? '' : ' <span class="muted">(' + real + ')</span>') + '<br><span class="muted">' + how + '</span></button>').join('') + '</div>');
+    ALGOS.map(([id, name, real, how]) => '<button class="choice' + (S.algo === id ? ' picked' : '') + '" type="button" data-act="algo" data-v="' + id + '"><b>' + name + '</b>' + (kid() ? '' : ' <span class="muted">(' + real + ')</span>') + '<br><span class="muted">' + how.replace('TRAP', esc(T().trap)) + '</span></button>').join('') + '</div>');
 
   add(2, () => {
     const O = model(), A = other(), name = ALGOS.find((a) => a[0] === S.algo)[1];
