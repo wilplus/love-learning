@@ -34,4 +34,5 @@
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = { rows, sample };
   root.WillabSample = sample;
+  root.WillabSampleRows = rows;
 })(typeof window !== 'undefined' ? window : globalThis);
