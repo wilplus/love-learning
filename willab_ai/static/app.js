@@ -15,7 +15,7 @@
     t.teach = [y[0], n[0], y[1], n[1], n[2], y[2], n[3], y[3]];
   })();
 
-  const fresh = (band) => ({ i: band ? 1 : 0, band: band || null, topic: null, labels: {}, quiz: {}, guess: null, hidden: false, rounds: 0, word: null, text: '' });
+  const fresh = (band) => ({ i: band ? 1 : 0, band: band || null, topic: null, labels: {}, quiz: {}, guess: null, hidden: false, rounds: 0, word: null, text: '', algo: null });
   let S = fresh();
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s.i === 'number') S = Object.assign(S, s); } catch (e) { /* fresh start */ }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* not kept */ } }
@@ -147,7 +147,44 @@
   add(2, () => {
     const O = model(), d = O.right - (S.guess || 0);
     return '<h1>Right on ' + O.right + ' of ' + O.n + '</h1>' + dots(O.res) + '<p class="note">Black: right. Orange: wrong.</p>' +
-      '<p class="lead">You guessed ' + S.guess + '. ' + (d === 0 ? 'Spot on!' : d > 0 ? 'It did better than you thought.' : 'It did worse than you thought.') + ' It had never seen these ' + T().nouns + ', so this is a fair score.</p>' + next('Did it copy me?');
+      '<p class="lead">You guessed ' + S.guess + '. ' + (d === 0 ? 'Spot on!' : d > 0 ? 'It did better than you thought.' : 'It did worse than you thought.') + ' It had never seen these ' + T().nouns + ', so this is a fair score.</p>' + next('Try another way to learn');
+  });
+
+  // Another algorithm, trained on the same examples and tested on the same hidden ones.
+  const ALGOS = [
+    ['nb', 'Count the words', 'Naive Bayes', 'Counts how often each word shows up in Yes and in No. One look, no rounds.'],
+    ['knn', 'Copy the closest', 'nearest neighbours', 'Learns nothing up front. For a new text it finds the 3 most similar examples and copies their answer.'],
+    ['tree', 'Ask yes/no questions', 'decision tree', 'Asks questions like "does it contain this word?", one after another, until it can decide.']
+  ];
+  function other() {
+    const O = model(), key = O.key + S.algo;
+    if (O.alt && O.alt.key === key) return O.alt;
+    const m = L.fit(S.algo, O.yours, O.sp.train, { depth: 3 }), res = L.testOn(m, O.truth, O.sp.test);
+    O.alt = { key, res, right: res.filter((r) => r.ok).length };
+    return O.alt;
+  }
+  add(2, () => word('Algorithm') + '<h1>There\'s more than one way to learn</h1><p class="lead">' +
+    K('Your computer learned by weighing words. There are other ways too. Each way is called an <b>algorithm</b>: a recipe for learning.',
+      'Yours learned by weighing words (its real name: logistic regression). The recipe a model learns with is called an <b>algorithm</b>, and there are many.') +
+    '</p><p class="ask">Pick one to try on the same examples:</p><div class="choices">' +
+    ALGOS.map(([id, name, real, how]) => '<button class="choice' + (S.algo === id ? ' picked' : '') + '" type="button" data-act="algo" data-v="' + id + '"><b>' + name + '</b>' + (kid() ? '' : ' <span class="muted">(' + real + ')</span>') + '<br><span class="muted">' + how + '</span></button>').join('') + '</div>');
+
+  add(2, () => {
+    const O = model(), A = other(), name = ALGOS.find((a) => a[0] === S.algo)[1];
+    const row = (label, r, mine) => '<div class="vs' + (mine ? ' mine' : '') + '"><span>' + label + '</span><b>' + r + ' of ' + O.n + '</b></div>';
+    const d = A.right - O.right;
+    const dis = O.sp.test.map((i, k) => [i, O.res[k], A.res[k]]).find(([, a, b]) => a.ok !== b.ok);
+    let ex = '';
+    if (dis) {
+      const [i, a, b] = dis, right = O.truth[i][1] ? 'Yes' : 'No';
+      ex = '<div class="cmp-row"><p>"' + esc(O.truth[i][0]) + '"</p><span>Weigh the words said <b>' + (a.p.yes ? 'Yes' : 'No') + '</b>. ' + name + ' said <b>' + (b.p.yes ? 'Yes' : 'No') + '</b>. The right answer is <b>' + right + '</b>.' +
+        (b.p.why ? ' ' + esc(b.p.why) : '') + '</span></div>';
+    }
+    return '<h1>' + (d > 0 ? name + ' won' : d < 0 ? 'Weigh the words won' : 'A draw') + '</h1>' +
+      row('Weigh the words', O.right, false) + row(name, A.right, true) +
+      (dis ? '<p class="lead">Same examples, same test, different mistakes. Here\'s one where they disagree:</p>' + ex : '<p class="lead">They got exactly the same ones right. That happens, but usually different algorithms make different mistakes.</p>') +
+      '<p class="lead">' + K('No recipe wins every time. People who build AI try a few and test them all on the same hidden examples.',
+        'No algorithm is best everywhere. Professionals try several and compare them on the same hidden test, which is exactly what you just did.') + '</p>' + next('Did it copy me?');
   });
 
   add(2, () => {
@@ -208,7 +245,7 @@
   add(3, () => {
     const others = TOPICS.filter((t) => t.id !== S.topic);
     return '<h1>You built a model!</h1><p class="lead">And you learned the words people who build AI use every day:</p><div class="terms">' +
-      [['Model', 'learns from examples'], ['Classifier', 'sorts into groups'], ['Label', 'your answer for one example'], ['Data set', 'all the examples'], ['Test', 'hidden examples it never saw'], ['Training', 'finding the pattern'], ['Prediction', 'its answer for something new'], ['Large language model', 'predicts the next word']]
+      [['Model', 'learns from examples'], ['Classifier', 'sorts into groups'], ['Label', 'your answer for one example'], ['Data set', 'all the examples'], ['Test', 'hidden examples it never saw'], ['Training', 'finding the pattern'], ['Prediction', 'its answer for something new'], ['Algorithm', 'a recipe for learning'], ['Large language model', 'predicts the next word']]
         .map(([w, d]) => '<div><b>' + w + '</b><span>' + d + '</span></div>').join('') + '</div>' +
       '<h2>Next lesson: a new topic</h2><p class="lead">Same steps, different examples, different traps. Pick one:</p><div class="choices">' +
       others.map((t) => '<button class="choice" type="button" data-act="again" data-v="' + t.id + '"><b>' + t.title + '</b><br><span class="muted">' + t.blurb + '</span></button>').join('') + '</div>' +
@@ -285,6 +322,7 @@
     else if (a === 'guess') { S.guess = Number(v); render(); }
     else if (a === 'train') { S.rounds = 1; render(); tick(); }
     else if (a === 'word') { S.word = v; render(); }
+    else if (a === 'algo') { S.algo = v; forward(); }
   });
   document.addEventListener('input', (ev) => {
     if (ev.target.id === 'try') { S.text = ev.target.value || ' '; $('#out').innerHTML = tryOut(); save(); }
