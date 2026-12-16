@@ -79,3 +79,5 @@ h1{font-size:30px}
 .row{flex-wrap:wrap;row-gap:4px}
 footer{padding:16px}
 }
+
+h1:focus{outline:none}

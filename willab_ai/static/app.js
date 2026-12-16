@@ -171,7 +171,7 @@
     const learned = TERMS.filter((t) => S.visited[t[2]]).length;
     return '<aside class="side"><div class="coach"><span class="eyebrow">How this works</span><h3>You learn by building</h3><p>Each step teaches one idea, right when you need it. No theory first: you see it happen, then you get the word for it.</p>' +
       '<div class="know" style="margin-top: 4px">' + ['Ask a yes-or-no question', 'Collect real examples', 'Label them yourself', 'Train it and test it fairly', 'Use it and see where it fails'].map((t) => '<span><b style="background: #d4572a"></b>' + t + '</span>').join('') + '</div></div>' +
-      '<a class="row" href="#/learn"><span>Terminology you\'ve learned</span><span class="muted">' + learned + ' of ' + TERMS.length + '</span></a></aside>';
+      '<a class="row" href="#/learn"><span>Terminology you\'ve learned</span><span class="muted" style="white-space: nowrap">' + learned + ' of ' + TERMS.length + '</span></a></aside>';
   }
 
   // ---------------------------------------------------------------- 1 Ask
@@ -523,7 +523,7 @@
     const b = ev.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act, v = b.dataset.v;
     if (act === 'quiz') { U.quiz[b.dataset.q] = Number(b.dataset.k); render(); }
-    else if (act === 'useSample') { if (newProject(true)) location.hash = '#/collect'; render(); }
+    else if (act === 'useSample') { if (newProject(true)) location.hash = '#/ask'; render(); }
     else if (act === 'newModel') { if (newProject(false)) location.hash = '#/ask'; render(); }
     else if (act === 'same') { S.project.sameSender = v === '1'; T.one = null; T.all = null; save(); render(); }
     else if (act === 'add') { const ta = $('#paste'); const lines = ta.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean); S.examples.push(...lines.map((text) => ({ text, label: null, skip: false, group: '' }))); ta.value = ''; save(); render(); }
