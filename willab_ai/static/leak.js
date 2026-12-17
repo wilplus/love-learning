@@ -6,6 +6,8 @@
   const KEY = 'willab-leak-1', SEED = 2, TEST = 20;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = (s) => document.querySelector(s);
+  // A page next to this one, wherever the lesson is served (the stylesheet sits beside it).
+  const sibling = (f) => { const l = document.querySelector('link[rel=stylesheet]'); return l ? l.href.replace(/[^/]*$/, f) : f; };
 
   const fresh = () => ({ i: 0, quiz: {}, shuffled: false, trainedA: false, apart: false, guess: null, trainedB: false });
   let S = fresh();
@@ -124,7 +126,7 @@
     [['Random split', 'shuffle, then hide some'], ['Group split', 'everything from one person stays on one side'], ['Data leakage', 'the test shares something real use won\'t'], ['Test', 'only fair if it looks like real use']]
       .map(([w, d]) => '<div><b>' + w + '</b><span>' + d + '</span></div>').join('') + '</div>' +
     '<p class="lead">Before you trust a score, ask: <b>who or what will the model meet that it has never seen?</b> Keep that out of training.</p>' +
-    '<div class="go"><a class="pill big" href="index.html">Back to lesson 1</a></div>');
+    '<div class="go"><a class="pill big" href="' + sibling('index.html') + '">Back to lesson 1</a></div>');
 
   // ---- render and navigation: each screen is #step-N, so Back goes one step back.
   function render() {
