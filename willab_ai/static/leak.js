@@ -135,7 +135,7 @@
     $('#app').innerHTML = '<div class="lesson"><header><button class="back" type="button" data-act="back"' + (S.i === 0 ? ' hidden' : '') + '>← Back</button>' +
       '<nav class="seg" aria-label="Chapters">' + CHAPTERS.map((c, k) => '<span class="' + (k === ch ? 'now' : k < ch ? 'done' : '') + '"><i></i>' + c + '</span>').join('') + '</nav>' +
       '<div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="' + SCREENS.length + '" aria-valuenow="' + (S.i + 1) + '"><i style="width:' + Math.round(100 * (S.i + 1) / SCREENS.length) + '%"></i></div></header>' +
-      '<main>' + f() + '</main></div><footer><span>WillpowerLab 2026</span><span class="footlinks"><a href="https://willpowerlab.com/privacy" target="_blank" rel="noopener">Privacy</a><a href="https://willpowerlab.com/terms" target="_blank" rel="noopener">Terms</a></span></footer>';
+      '<main>' + f() + '</main></div><footer><span>Love Learning · Willoński Lab 2026</span><span class="footlinks"><a href="https://www.willonski.com/privacy" target="_blank" rel="noopener">Privacy</a></span></footer>';
     save();
   }
   let pushed = 0;

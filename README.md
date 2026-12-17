@@ -1,4 +1,4 @@
-# willab-ai
+# Love Learning
 
 Learn to build a small model by building one. You ask a yes-or-no question,
 collect and label real messages, train five different algorithms in your

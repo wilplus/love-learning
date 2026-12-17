@@ -27,7 +27,7 @@ def _start(args: argparse.Namespace) -> int:
     if server is None:
         print(f"No free port between {args.port} and {args.port + 19}.", file=sys.stderr)
         return 1
-    print(f"willab-ai is running at {server.url}")
+    print(f"Love Learning is running at {server.url}")
     print(f"Your work is saved in {folder / FILE_NAME}")
     print("Press Ctrl+C to stop.")
     if not args.no_browser:
