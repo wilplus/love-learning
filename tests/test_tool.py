@@ -54,6 +54,24 @@ class PageAndPythonAgree(unittest.TestCase):
                 self.assertEqual([model.predict(t) for t in PROBES], case["answers"])
 
 
+LEAK = r"""
+const dir = process.argv[1], L = require(dir + '/lab.js'), D = require(dir + '/leakdata.js');
+const all = D.rows.map((r, i) => i), score = (test) => L.testOn(L.fit('lr', D.rows, all.filter((i) => !test.includes(i))), D.rows, test).filter((r) => r.ok).length;
+const apart = score(all.filter((i) => D.newPeople.includes(D.who[i])));
+let s = 2 >>> 0; const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+const a = all.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+console.log(JSON.stringify({ shuffled: score(a.slice(0, 20)), apart }));
+"""
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class LessonTwoShowsTheLeak(unittest.TestCase):
+    def test_keeping_people_apart_scores_clearly_lower(self):
+        res = subprocess.run(["node", "-e", LEAK, str(STATIC)], capture_output=True, text=True, check=True)
+        got = json.loads(res.stdout)
+        self.assertGreaterEqual(got["shuffled"] - got["apart"], 4, got)
+
+
 class FolderKeepsTheWork(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()

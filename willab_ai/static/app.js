@@ -247,7 +247,8 @@
     return '<h1>You built a model!</h1><p class="lead">And you learned the words people who build AI use every day:</p><div class="terms">' +
       [['Model', 'learns from examples'], ['Classifier', 'sorts into groups'], ['Label', 'your answer for one example'], ['Data set', 'all the examples'], ['Test', 'hidden examples it never saw'], ['Training', 'finding the pattern'], ['Prediction', 'its answer for something new'], ['Algorithm', 'a recipe for learning'], ['Large language model', 'predicts the next word']]
         .map(([w, d]) => '<div><b>' + w + '</b><span>' + d + '</span></div>').join('') + '</div>' +
-      '<h2>Next lesson: a new topic</h2><p class="lead">Same steps, different examples, different traps. Pick one:</p><div class="choices">' +
+      '<h2>Next lesson: your model is worse than you think</h2><p class="lead">A score can look great and still fail on new people. Catch one doing it.</p><div class="go"><a class="pill on big" href="leak.html">Start lesson 2</a></div>' +
+      '<h2>Or the same lesson, a new topic</h2><p class="lead">Same steps, different examples, different traps. Pick one:</p><div class="choices">' +
       others.map((t) => '<button class="choice" type="button" data-act="again" data-v="' + t.id + '"><b>' + t.title + '</b><br><span class="muted">' + t.blurb + '</span></button>').join('') + '</div>' +
       '<div id="fb">' + feedback() + '</div>';
   });
