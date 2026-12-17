@@ -1,5 +1,8 @@
 # Love Learning
 
+Try it without installing anything: [willonski.com/love-learning](https://www.willonski.com/love-learning).
+Decisions about it: [docs/LOVE-LEARNING-DECISIONS.md](docs/LOVE-LEARNING-DECISIONS.md).
+
 Learn to build a small model by building one. You ask a yes-or-no question,
 collect and label real messages, train five different algorithms in your
 browser, test them fairly on messages they never saw, and then use the model
